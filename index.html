@@ -485,7 +485,7 @@ body[data-rail="off"] .wrap{grid-template-columns:minmax(0,1fr)}
     <nav class="cats" id="cats" role="tablist" aria-label="영상 카테고리"></nav>
 
     <div class="tools">
-      <span class="build">마지막 빌드: <time datetime="2026-11-19T01:41">2026-11-19 01:41</time></span>
+      <span class="build">마지막 빌드: <time datetime="2026-11-27T09:46">2026-11-27 09:46</time></span>
 
       <button class="pill rail-toggle" id="railBtn" type="button"
               aria-expanded="true" aria-controls="rail" title="재생목록 접기 / 펼치기">
@@ -608,6 +608,13 @@ const DEFAULT_FOLDER    = "";
    ID는 Drive에서 폴더를 옮기거나 지우지 않는 한 바뀌지 않는다. */
 const KEVIN_ROOT_ID = "1Y5HxbzYS8Fa-AM-5UIZ4-bwp0IOdM_WA";
 
+/* 플레이어에서 감추는 폴더 — 2026-11-27 사용자 요청으로 China 제거.
+   세그먼트에서 뺄 뿐 아니라 '전체'(Kevin 루트 재귀 스캔)에서도 이 폴더는 건너뛴다.
+   Drive의 폴더 자체는 그대로 둔다. */
+const HIDDEN_FOLDER_IDS = new Set([
+  "1-GeUUgOUW18QKg1SLHGrBsUVzRp9107h",   /* Kevin\China */
+]);
+
 /* 빠른 폴더 = 큰 카테고리(드롭다운) 2개 — 2026-09-23 개편.
    각 그룹은 '전체'(id, 루트 폴더 — 재귀 스캔이 하위 폴더를 알아서 다 훑는다·MAX_DEPTH 참고)
    와 개별 하위 폴더(children)로 이루어진다. */
@@ -619,7 +626,6 @@ const QUICK_GROUPS = [
       { name: "East",    id: "11Akt4yA8Y2yp-kLif2LVIO0clk2uCmae" },
       { name: "West",    id: "1YUHOzOz4tHURAZgkmUDH7xCsWtuqVQ68" },
       { name: "Classic", id: "1vRdWOqwo9vDrfw_0rCBLZaNisiaVj_at" },
-      { name: "China",   id: "1-GeUUgOUW18QKg1SLHGrBsUVzRp9107h" },
     ],
   },
   {
@@ -1206,7 +1212,7 @@ async function listFolder(folderId, depth, out) {
     const data = await res.json();
     for (const f of (data.files || [])) {
       if (f.mimeType === "application/vnd.google-apps.folder") {
-        subfolders.push(f.id);
+        if (!HIDDEN_FOLDER_IDS.has(f.id)) subfolders.push(f.id);
       } else {
         /* Drive는 트랜스코딩을 끝낸 영상에만 videoMediaMetadata를 채운다.
            값이 없으면 "아직 처리 중인 동영상입니다"가 뜨는 파일이라 재생되지 않는다. */
@@ -1225,7 +1231,7 @@ async function listFolder(folderId, depth, out) {
     }
     pageToken = data.nextPageToken || "";
   } while (pageToken);
-  /* 하위 폴더는 동시에 읽는다 — '일반 동영상 전체'처럼 East/West/Classic/China를 한 번에
+  /* 하위 폴더는 동시에 읽는다 — '일반 동영상 전체'처럼 East/West/Classic을 한 번에
      훑을 때 하나씩 기다리면 그만큼 오래 걸린다. 어차피 다 읽은 뒤 정렬하므로 순서는 상관없다. */
   await Promise.all(subfolders.map((id) => listFolder(id, depth + 1, out)));
   return out;
