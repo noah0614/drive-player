@@ -34,6 +34,8 @@ self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "token") {
     token = event.data.value;
   }
+  /* 강력 새로고침(Ctrl+Shift+R)한 탭은 제어하는 워커가 없는 채로 남는다. 페이지가 부탁하면 맡는다. */
+  if (event.data && event.data.type === "claim") event.waitUntil(self.clients.claim());
 });
 
 /* 토큰을 페이지에 다시 묻는다.
@@ -100,22 +102,25 @@ async function handleStream(fileId, size, request, clientId) {
     return new Response("스트리밍용 인증 토큰이 없습니다. 페이지에서 Google 계정을 다시 연결해 주세요.", { status: 401 });
   }
 
-  const headers = { Authorization: "Bearer " + tok };
   const range = request.headers.get("Range");
-  if (range) headers.Range = range;
+  const ask = (t) => fetch(
+    "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(fileId) + "?alt=media",
+    { headers: range ? { Authorization: "Bearer " + t, Range: range } : { Authorization: "Bearer " + t }, signal: request.signal }
+  );
 
   let upstream;
   try {
-    upstream = await fetch(
-      "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(fileId) + "?alt=media",
-      { headers }
-    );
+    upstream = await ask(tok);
+    if (upstream.status === 401) {
+      /* 만료된 토큰은 버린다. 페이지가 그사이 새로 받았으면 끊지 않고 한 번만 다시 요청한다. */
+      if (token === tok) token = null;
+      const fresh = await currentToken(clientId);
+      if (fresh && fresh !== tok) upstream = await ask(fresh);
+      else token = null;
+    }
   } catch (err) {
     return new Response("업스트림 요청 실패: " + err.name + ": " + err.message, { status: 502 });
   }
-
-  /* 만료·철회된 토큰은 버린다 — 다음 요청 때 페이지에 새 토큰을 다시 묻게 된다 */
-  if (upstream.status === 401 && token === tok) token = null;
 
   const outHeaders = new Headers();
   const contentType = upstream.headers.get("content-type");
