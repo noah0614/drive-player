@@ -59,7 +59,6 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .btn--go:hover{background:var(--key-dark)}
 .top{height:48px;flex:none;display:flex;align-items:center;gap:4px;padding:0 10px}
 .top b{flex:1;padding-left:6px;font-size:var(--h4);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-kbd{font:inherit;font-size:var(--fz-meta);line-height:1;color:var(--ink2);border:1px solid var(--line);border-radius:5px;padding:4px 6px;background:var(--bg);white-space:nowrap}
 .field{width:100%;height:38px;border:1px solid var(--line);border-radius:var(--r-row);background:var(--bg);padding:0 10px}
 .pop{position:absolute;z-index:30;background:var(--bg);border-radius:var(--r-in);box-shadow:var(--sh);padding:6px}
 
@@ -158,15 +157,11 @@ body:not(.touch) .touchonly{display:none}
 .stuck .nm{color:var(--ink2)}
 .none{padding:20px 16px;margin:0;text-align:center;color:var(--ink2)}
 
-/* ---------- 검색 창 · 단축키 안내 ---------- */
+/* ---------- 검색 창 ---------- */
 #dim{position:fixed;inset:0;z-index:50;background:rgb(0 0 0/.28);display:grid;justify-items:center;align-items:start;padding:12vh 16px 16px}
 #pal{position:static;width:min(600px,100%);padding:0;overflow:hidden}
 #pq{width:100%;height:52px;border:0;border-bottom:1px solid var(--line-soft);background:none;padding:0 18px;font-size:16px;outline:0}
 #hits{max-height:min(380px,60vh);overflow:auto;padding:6px}
-#help{right:12px;top:48px;width:min(360px,calc(100vw - 24px));padding:16px 18px}
-#help h2{margin:0 0 10px;font-size:var(--h4)}
-#help dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:9px 12px;align-items:center}
-#help dd{margin:0}
 
 /* ---------- 좁은 화면: 사이드바는 서랍, 재생목록은 영상 아래 ---------- */
 @media (max-width:1000px){
@@ -202,10 +197,10 @@ body:not(.touch) .touchonly{display:none}
       <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 4v56l16-28z" fill="#4285F4"/><path d="M12 4l16 28 20-11z" fill="#34A853"/><path d="M12 60l16-28 20 11z" fill="#EA4335"/><path d="M48 21L28 32l20 11 8-6a6 6 0 000-10z" fill="#FBBC04"/></svg>
       Drive Player
     </button>
-    <button class="ib" id="sideOff" type="button" title="사이드바 접기 (Ctrl+B)" aria-label="사이드바 접기"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+    <button class="ib" id="sideOff" type="button" title="사이드바 접기" aria-label="사이드바 접기"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
   </div>
   <nav>
-    <button class="row" id="palOpen" type="button"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.500 4.500"/></svg><span class="nm">검색</span><kbd>Ctrl K</kbd></button>
+    <button class="row" id="palOpen" type="button"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.500 4.500"/></svg><span class="nm">검색</span></button>
     <div class="cap">카테고리</div>
     <div id="cats"></div>
     <div id="recentBox" hidden>
@@ -218,7 +213,7 @@ body:not(.touch) .touchonly{display:none}
       <button class="row" id="signin" type="button"><i class="dot"></i><span class="nm" id="authState"></span></button>
       <button class="ib" id="menuBtn" type="button" title="계정과 폴더" aria-label="계정과 폴더 메뉴" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M5 12v.01M12 12v.01M19 12v.01" stroke-width="2.600"/></svg></button>
     </div>
-    <span class="build">마지막 빌드: <time datetime="2026-12-25T20:08">2026-12-25 20:08</time></span>
+    <span class="build">마지막 빌드: <time datetime="2026-12-25T20:20">2026-12-25 20:20</time></span>
   </div>
   <div class="pop" id="menu" hidden>
     <label for="folder">폴더 주소로 열기</label>
@@ -232,10 +227,9 @@ body:not(.touch) .touchonly{display:none}
 
 <main>
   <div class="top">
-    <button class="ib" id="sideOn" type="button" title="사이드바 펼치기 (Ctrl+B)" aria-label="사이드바 펼치기"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+    <button class="ib" id="sideOn" type="button" title="사이드바 펼치기" aria-label="사이드바 펼치기"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
     <b id="where"></b>
-    <button class="ib" id="helpBtn" type="button" title="단축키 (?)" aria-label="단축키 안내"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.600 2.200c-.7.4-1.100.9-1.100 1.800M12 16.800v.1"/></svg></button>
-    <button class="ib" id="railBtn" type="button" title="재생목록 접기 / 펼치기 (Ctrl+J)" aria-label="재생목록 접기 또는 펼치기" aria-controls="rail"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></button>
+    <button class="ib" id="railBtn" type="button" title="재생목록 접기 / 펼치기" aria-label="재생목록 접기 또는 펼치기" aria-controls="rail"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/></svg></button>
   </div>
   <p id="note" role="alert"></p>
   <div id="wrap">
@@ -252,27 +246,15 @@ body:not(.touch) .touchonly{display:none}
           <button class="ib" id="pp" type="button" title="재생 / 일시정지 (Space)" aria-label="재생 또는 일시정지"></button>
           <button class="ib" data-step="1" type="button" title="다음 영상" aria-label="다음 영상"><svg viewBox="0 0 24 24"><path d="M6 6v12l9-6zM18 6v12"/></svg></button>
           <span id="time"></span>
-          <button class="ib" id="mute" type="button" title="음소거 (M)" aria-label="음소거"></button>
+          <button class="ib" id="mute" type="button" title="음소거" aria-label="음소거"></button>
           <input type="range" id="vol" min="0" max="1" step="0.01" aria-label="음량">
           <button class="ib" id="rate" type="button" title="재생 속도" aria-label="재생 속도"><span>1x</span></button>
           <button class="ib" id="pip" type="button" title="작은 창으로 보기" aria-label="작은 창으로 보기"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="12" width="6" height="4" fill="currentColor"/></svg></button>
-          <button class="ib" id="full" type="button" title="전체 화면 (F)" aria-label="전체 화면"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+          <button class="ib" id="full" type="button" title="전체 화면" aria-label="전체 화면"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         </div>
       </div>
       <div id="msg"></div>
     </div>
-  </div>
-  <div class="pop" id="help" hidden>
-    <h2>단축키</h2>
-    <dl>
-      <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>10초 뒤로 / 10초 앞으로</dd>
-      <dt><kbd>Space</kbd></dt><dd>재생 / 일시정지 (화면 클릭)</dd>
-      <dt><kbd>F</kbd></dt><dd>전체 화면 (화면 더블클릭)</dd>
-      <dt><kbd>M</kbd></dt><dd>음소거</dd>
-      <dt><kbd>Ctrl K</kbd></dt><dd>모든 카테고리에서 검색</dd>
-      <dt><kbd>Ctrl B</kbd></dt><dd>사이드바 접기 / 펼치기</dd>
-      <dt><kbd>Ctrl J</kbd></dt><dd>재생목록 접기 / 펼치기</dd>
-    </dl>
   </div>
 </main>
 
@@ -1065,7 +1047,6 @@ grip.ondblclick = () => { body.style.removeProperty("--pw"); store.del("dp.pw");
 
 function toggleMenu(open = $("menu").hidden) { $("menu").hidden = !open; $("menuBtn").setAttribute("aria-expanded", open); }
 $("menuBtn").onclick = () => toggleMenu();
-$("helpBtn").onclick = () => { $("help").hidden = !$("help").hidden; };
 $("folderForm").onsubmit = (e) => {
   e.preventDefault();
   const id = parseFolderId($("folder").value);
@@ -1077,7 +1058,7 @@ $("folderForm").onsubmit = (e) => {
 $("clear").onclick = () => { toggleMenu(false); clearList(); };
 
 /* ============================================================
-   검색 창 (Ctrl+K): 모든 카테고리에서 찾는다
+   검색 창: 모든 카테고리에서 찾는다
    ============================================================ */
 let hits = [], hi = 0, indexing = false, indexError = "", palFrom = null;
 /* 루트 네 개만 읽으면 하위 폴더까지 모두 들어온다. 목록은 10분 동안 다시 쓴다. */
@@ -1153,32 +1134,21 @@ $("dim").onclick = (e) => {
    ============================================================ */
 document.addEventListener("click", (e) => {
   if (!e.target.closest("#menu,#menuBtn,#signin")) toggleMenu(false);
-  if (!e.target.closest("#help,#helpBtn")) $("help").hidden = true;
   /* 마우스로 누른 버튼에 포커스가 남으면 다음 Space 가 그 버튼을 또 누른다 */
   if (e.detail) document.activeElement?.closest("button,input[type=range]")?.blur();
 });
-/* ←/→ 는 언제나 10초 이동이다. 다른 영상으로 넘기는 것은 버튼과 목록 클릭으로만 한다(2026-12-25 사용자 요청). */
+/* 키보드는 ←/→ 10초 이동, Space 재생/정지, Esc 닫기만 쓴다. 다른 단축키를 넣지 말 것(사용자 요청). 다른 영상으로 넘기는 것은 버튼과 목록 클릭으로만 한다(2026-12-25 사용자 요청). */
 document.addEventListener("keydown", (e) => {
-  const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
-  if (mod && !e.altKey && !e.shiftKey && "kbj".includes(k)) {
-    e.preventDefault();
-    if (k === "k") openPal($("dim").hidden); else if (k === "b") flipSide(); else flipRail();
-    return;
-  }
+  const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey || e.altKey || e.shiftKey;
   if (k === "escape") {
     if (!$("dim").hidden) openPal(false);
     else if (!$("menu").hidden) { toggleMenu(false); $("menuBtn").focus(); }
-    else if (!$("help").hidden) $("help").hidden = true;
     else player.classList.remove("full");
     return;
   }
-  if (mod || e.altKey || !$("dim").hidden || e.target.matches("input:not([type=range]),textarea")) return;
-  if (k === "?") { $("help").hidden = !$("help").hidden; return; }
-  if (e.shiftKey) return;
+  if (mod || !$("dim").hidden || e.target.matches("input:not([type=range]),textarea")) return;
   if (k === "arrowright" || k === "arrowleft") { e.preventDefault(); jump(k === "arrowright" ? SKIP : -SKIP); }
   else if (k === " " && !e.target.closest("button,a")) { e.preventDefault(); if (!e.repeat) { togglePlay(); wake(); } }
-  else if (k === "f" && !e.repeat) toggleFull();
-  else if (k === "m" && !e.repeat) { $("mute").onclick(); wake(); }
 });
 
 /* ============================================================
