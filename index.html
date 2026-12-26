@@ -63,7 +63,7 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .pop{position:absolute;z-index:30;background:var(--bg);border-radius:var(--r-in);box-shadow:var(--sh);padding:6px}
 
 /* ---------- 사이드바 ---------- */
-#side{background:var(--card-alt);border-right:1px solid var(--line-soft);display:flex;flex-direction:column;overflow:hidden}
+#side{background:var(--card-alt);border-right:1px solid transparent;display:flex;flex-direction:column;overflow:hidden}
 [data-side=off] #side,[data-rail=off] #rail{visibility:hidden;border:0}
 #brand{flex:1;display:flex;align-items:center;gap:8px;padding-left:6px;height:34px;font-size:var(--h4);font-weight:600;white-space:nowrap;border-radius:var(--r-row)}
 #brand svg{stroke:none}
@@ -98,12 +98,14 @@ body:not([data-side=off]) #sideOn{display:none}
 #note{margin:0 20px 8px;padding:8px 12px;border-radius:var(--r-row);background:var(--danger-soft);color:var(--danger);font-size:var(--fz-item);overflow-wrap:anywhere}
 #note:empty{display:none}
 #wrap{flex:1;min-height:0;display:grid;place-items:center;padding:4px 20px 20px;container-type:size}
-#player{position:relative;width:min(100cqw,177.78cqh);aspect-ratio:16/9;border-radius:var(--r-in);overflow:hidden;background:#000;color:#fff;user-select:none;-webkit-user-select:none}
+/* 영상 둘레에 테두리나 검은 띠가 보이지 않게 한다(2026-12-26 사용자 요청): 화면 비율 --ar 를 영상에 맞추고, 영상이 뜨면 바탕을 투명하게 한다 */
+#player{--ar:1.7778;position:relative;width:min(100cqw,100cqh*var(--ar));aspect-ratio:var(--ar);border-radius:var(--r-in);overflow:hidden;background:#000;color:#fff;user-select:none;-webkit-user-select:none}
 #player.blank{background:var(--bg-alt)}
-#player:fullscreen{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
-#player.full{position:fixed;inset:0;width:auto;aspect-ratio:auto;border-radius:0;z-index:40}
+#player.on{background:transparent}
+#player:fullscreen{background:#000;width:100%;height:100%;aspect-ratio:auto;border-radius:0}
+#player.full{background:#000;position:fixed;inset:0;width:auto;aspect-ratio:auto;border-radius:0;z-index:40}
 #player.idle{cursor:none}
-#media,#media video{width:100%;height:100%;display:block;object-fit:contain}
+#media,#media video{width:100%;height:100%;display:block;object-fit:contain;outline:0}
 .ov{position:absolute;left:0;right:0;transition:opacity .2s;pointer-events:none}
 .idle .ov{opacity:0}
 .idle #ctl:not(:focus-within)>*{pointer-events:none}
@@ -137,10 +139,9 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 #msg .btn{max-width:100%}
 /* 손가락으로 쓰는 기기는 브라우저 기본 조작 막대를 쓴다(AirPlay, 전체 화면이 거기에만 있다) */
 .native #ctl{display:none}
-body:not(.touch) .touchonly{display:none}
 
 /* ---------- 재생목록 패널 ---------- */
-#rail{border-left:1px solid var(--line-soft);display:flex;flex-direction:column;position:relative;overflow:hidden}
+#rail{border-left:1px solid transparent;display:flex;flex-direction:column;position:relative;overflow:hidden}
 #grip{position:absolute;left:0;top:0;bottom:0;width:6px;cursor:col-resize;z-index:2;touch-action:none}
 #grip:hover,#grip.on{background:var(--line)}
 .sub{display:flex;justify-content:space-between;gap:8px;padding:0 16px 8px;color:var(--ink2);font-size:var(--fz-meta)}
@@ -171,11 +172,11 @@ body:not(.touch) .touchonly{display:none}
   [data-side=off] #side{transform:translateX(-100%)}
   body:not([data-side=off]) #shade{display:block;position:fixed;inset:0;background:rgb(0 0 0/.28);z-index:44}
   body #sideOn{display:grid!important}
-  #rail{border:0;border-top:1px solid var(--line-soft)}
+  #rail{border:0}
   [data-rail=off] #rail{display:none}
   #grip{display:none}
   #wrap{display:block;flex:none;container-type:inline-size;padding:0 12px 12px}
-  #player{width:min(100%,calc((100dvh - 60px)*1.7778));margin:auto}
+  #player{width:min(100%,calc((100dvh - 60px)*var(--ar)));margin:auto}
   input:not([type=range]){font-size:16px!important}
 }
 @media (max-width:560px){
@@ -213,7 +214,7 @@ body:not(.touch) .touchonly{display:none}
       <button class="row" id="signin" type="button"><i class="dot"></i><span class="nm" id="authState"></span></button>
       <button class="ib" id="menuBtn" type="button" title="계정과 폴더" aria-label="계정과 폴더 메뉴" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M5 12v.01M12 12v.01M19 12v.01" stroke-width="2.600"/></svg></button>
     </div>
-    <span class="build">마지막 빌드: <time datetime="2026-12-25T20:20">2026-12-25 20:20</time></span>
+    <span class="build">마지막 빌드: <time datetime="2026-12-26T15:59">2026-12-26 15:59</time></span>
   </div>
   <div class="pop" id="menu" hidden>
     <label for="folder">폴더 주소로 열기</label>
@@ -261,8 +262,8 @@ body:not(.touch) .touchonly{display:none}
 <section id="rail" aria-label="재생목록">
   <div id="grip" title="끌어서 폭 조절, 더블클릭하면 기본 폭"></div>
   <div class="top"><b>재생목록</b>
-    <button class="ib touchonly" data-step="-1" type="button" aria-label="이전 영상"><svg viewBox="0 0 24 24"><path d="M18 6v12l-9-6zM6 6v12"/></svg></button>
-    <button class="ib touchonly" data-step="1" type="button" aria-label="다음 영상"><svg viewBox="0 0 24 24"><path d="M6 6v12l9-6zM18 6v12"/></svg></button>
+    <button class="ib" data-step="-1" type="button" title="이전 영상" aria-label="이전 영상"><svg viewBox="0 0 24 24"><path d="M18 6v12l-9-6zM6 6v12"/></svg></button>
+    <button class="ib" data-step="1" type="button" title="다음 영상" aria-label="다음 영상"><svg viewBox="0 0 24 24"><path d="M6 6v12l9-6zM18 6v12"/></svg></button>
     <button class="ib" id="shuffle" type="button" title="셔플" aria-label="셔플"><svg viewBox="0 0 24 24"><path d="M16 4h4v4M4 19 20 4M20 15v4h-4M14 14l6 5M4 5l5 5"/></svg></button>
     <button class="ib" id="sort" type="button" aria-label="정렬 바꾸기"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h5"/></svg></button>
   </div>
@@ -337,7 +338,7 @@ const openGroups = new Set([0]);
 let filter = "";          /* 목록 안 검색어. 이전/다음·셔플의 범위도 이 값으로 좁힌다 */
 let sortBy = store.get("dp.sort", "name") === "recent" ? "recent" : "name";
 let shuffleOn = store.get("dp.shuffle", "1") === "1";
-let queue = [], qpos = -1;    /* 셔플 순서(인덱스 배열)와 위치 */
+let queue = [], qpos = -1, queueFor = "";   /* 셔플 순서(인덱스 배열), 위치, 그 순서를 만든 검색어 */
 let playSeq = 0, loadSeq = 0; /* 나중 요청이 이긴다. 기다리는 동안 번호가 바뀌었으면 옛 요청은 버린다 */
 
 function fmt(sec) {
@@ -573,7 +574,7 @@ async function play(i, opt = {}) {
   $("from").textContent = folderName(folder);
   $("msg").hidden = true;
   $("spin").hidden = false;
-  player.classList.remove("blank");
+  player.classList.remove("blank", "on");
   setTime(opt.at || 0, (clip.ms || 0) / 1000);
   paintCurrent();
   scrollToCurrent();
@@ -620,7 +621,14 @@ async function play(i, opt = {}) {
   el.volume = volume.level; el.muted = volume.muted;
   el.defaultPlaybackRate = el.playbackRate = rate;
   const on = (name, fn) => el.addEventListener(name, () => { if (el === media) fn(); });
-  on("loadedmetadata", () => { if (opt.at > 1 && opt.at < el.duration - 5) el.currentTime = opt.at; tick(); });
+  on("loadedmetadata", () => {
+    if (el.videoWidth) {
+      player.style.setProperty("--ar", Math.max(1, el.videoWidth / el.videoHeight).toFixed(4));
+      player.classList.add("on");
+    } else player.style.removeProperty("--ar");
+    if (opt.at > 1 && opt.at < el.duration - 5) el.currentTime = opt.at;
+    tick();
+  });
   on("timeupdate", tick);
   on("play", () => { paintState(); wake(); });
   on("pause", () => { paintState(); wake(); saveProgress(); });
@@ -837,14 +845,16 @@ listEl.onclick = (e) => {
   else play(i, { user: true, at: seenAt(CLIPS[i].id) });
 };
 
+/* 셔플 순서는 지금 검색 결과 안에서만 만든다. 결과를 한 번씩 다 본 뒤에 다시 섞는다. */
 function buildQueue(first) {
-  const rest = CLIPS.map((_, i) => i).filter((i) => i !== first);
+  const rest = CLIPS.map((_, i) => i).filter((i) => i !== first && playable(i));
   for (let i = rest.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [rest[i], rest[j]] = [rest[j], rest[i]];
   }
   queue = first >= 0 ? [first, ...rest] : rest;
   qpos = first >= 0 ? 0 : -1;
+  queueFor = filter;
 }
 function step(dir, user) {
   if (!CLIPS.some((_, i) => playable(i))) {
@@ -855,10 +865,13 @@ function step(dir, user) {
   let i = current < 0 && dir < 0 ? 0 : current;
   for (let guard = 0; guard <= n; guard++) {
     if (shuffleOn) {
-      if (!queue.length) buildQueue(current);
+      if (!queue.length || queueFor !== filter) buildQueue(current);
       qpos += dir;
-      if (qpos >= n) { buildQueue(-1); qpos = 0; }
-      else if (qpos < 0) qpos = n - 1;
+      if (qpos >= queue.length) {
+        buildQueue(-1);
+        qpos = 0;
+        if (queue[0] === current) queue.push(queue.shift());   /* 방금 본 영상이 바로 또 나오지 않게 */
+      } else if (qpos < 0) qpos = queue.length - 1;
       i = queue[qpos];
     } else i = (i + dir + n) % n;
     if (playable(i)) { play(i, { queued: true, user }); return; }
